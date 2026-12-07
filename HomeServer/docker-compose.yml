@@ -84,6 +84,19 @@ services:
     volumes:
       - "./HomeServer.Data/ActualBudgetData:/data"
 
+  # MARK: MEDIA SERVER
+  homeserver-jellyfin:
+    image: jellyfin/jellyfin
+    networks:
+      - homeserver-network
+    ports:
+      - "8096:8096"
+      - "7359:7359/udp"
+    volumes:
+      - "./HomeServer.Data/JellyfinData:/config"
+      - "./HomeServer.Data/JellyfinCache:/cache"
+      - "./HomeServer.Data/Media:/media:ro"
+
   # MARK: AI OLLAMA
   homeserver-ai:
     image: ollama/ollama

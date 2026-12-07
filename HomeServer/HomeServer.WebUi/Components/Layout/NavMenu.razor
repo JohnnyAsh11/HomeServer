@@ -15,6 +15,7 @@
     <MudNavLink Href="/api/hangfire" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Schedule">Hangfire</MudNavLink>
     <MudNavLink Href="https://racinggods.live" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.SportsMotorsports">RacingGods</MudNavLink>
     <MudNavLink Href="@FinanceUrl" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AccountBalanceWallet">Finances</MudNavLink>
+    <MudNavLink Href="@JellyfinUrl" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Movie">Jellyfin</MudNavLink>
     <MudNavLink Href="index.html" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.MenuBook">API Docs</MudNavLink>
     <MudNavLink Href="@TraefikUrl" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Traffic">Traefik</MudNavLink>
 </MudNavMenu>
@@ -28,6 +29,21 @@
             {
                 Scheme = Uri.UriSchemeHttp,
                 Port = 5006,
+                Path = "/"
+            };
+
+            return uriBuilder.Uri.AbsoluteUri;
+        }
+    }
+
+    private string JellyfinUrl
+    {
+        get
+        {
+            UriBuilder uriBuilder = new(Navigation.BaseUri)
+            {
+                Scheme = Uri.UriSchemeHttp,
+                Port = 8096,
                 Path = "/"
             };
 
