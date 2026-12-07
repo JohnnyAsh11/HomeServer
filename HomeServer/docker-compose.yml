@@ -103,7 +103,7 @@ services:
     networks:
       - homeserver-network
     ports: 
-      - "11434:11434"
+      - "11435:11434"
     volumes: 
       # - "/home/johnny/.ollama:/root/.ollama"
       - "${USERPROFILE}/.ollama:/root/.ollama"
