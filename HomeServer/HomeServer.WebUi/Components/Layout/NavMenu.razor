@@ -2,14 +2,21 @@
 @inject NavigationManager Navigation
 
 <MudNavMenu>
-    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Assistant">AI</MudNavLink>
-    <MudNavLink Href="TodoList" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Checklist">Task Tracker</MudNavLink>
-    <MudNavLink Href="/api/hangfire" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Pattern">Hangfire</MudNavLink>
+    <div class="nav-intro">
+        <MudText Typo="Typo.overline">TOOLS</MudText>
+    </div>
+    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AutoAwesome">AI Assistant</MudNavLink>
+    <MudNavLink Href="TodoList" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.TaskAlt">Task Tracker</MudNavLink>
+    <MudNavLink Href="Minecraft" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.SportsEsports">Minecraft</MudNavLink>
+    <MudDivider Class="nav-divider" />
+    <div class="nav-intro nav-intro-secondary">
+        <MudText Typo="Typo.overline">QUICK LINKS</MudText>
+    </div>
+    <MudNavLink Href="/api/hangfire" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Schedule">Hangfire</MudNavLink>
     <MudNavLink Href="https://racinggods.live" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.SportsMotorsports">RacingGods</MudNavLink>
-    <MudNavLink Href="@FinanceUrl" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AttachMoney">Finances</MudNavLink>
+    <MudNavLink Href="@FinanceUrl" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AccountBalanceWallet">Finances</MudNavLink>
     <MudNavLink Href="index.html" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.MenuBook">API Docs</MudNavLink>
     <MudNavLink Href="@TraefikUrl" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Traffic">Traefik</MudNavLink>
-    <MudNavLink Href="Minecraft" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.SportsEsports">Minecraft</MudNavLink>
 </MudNavMenu>
 
 @code {

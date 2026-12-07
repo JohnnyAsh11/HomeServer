@@ -6,86 +6,101 @@
 
 <PageTitle>Task Tracker</PageTitle>
 
-<MudGrid>
+<div class="page-heading">
+    <div>
+        <MudText Typo="Typo.h4" Class="page-title">Task Tracker</MudText>
+    </div>
+    <MudButton Class="action-button" Variant="Variant.Filled" StartIcon="@Icons.Material.Rounded.Add" OnClick="@CreateNewTask" Color="Color.Primary">
+        Create task
+    </MudButton>
+</div>
 
-    <MudItem xs="10">
-        <MudText
-            style="margin: 30px; font-size: 2rem;"
-            Class="pa-4">
-            Task Tracker
-        </MudText>
+<MudGrid Spacing="3" Class="summary-grid">
+    <MudItem xs="12" sm="4">
+        <MudPaper Class="summary-card" Elevation="0">
+            <div class="summary-icon summary-icon-blue"><MudIcon Icon="@Icons.Material.Filled.FormatListBulleted" /></div>
+            <div><MudText Typo="Typo.caption" Class="muted-copy">All tasks</MudText><MudText Typo="Typo.h5">@_tasks.Count()</MudText></div>
+        </MudPaper>
     </MudItem>
-
-    <MudItem xs="2">
-        <MudButton 
-            style="margin: 30px;"
-            Variant="Variant.Filled"
-            Class="pa-4"
-            StartIcon="@Icons.Material.Rounded.Add"
-            OnClick="@CreateNewTask"
-            Color="Color.Primary">
-            Create New Task
-        </MudButton>
+    <MudItem xs="12" sm="4">
+        <MudPaper Class="summary-card" Elevation="0">
+            <div class="summary-icon summary-icon-amber"><MudIcon Icon="@Icons.Material.Filled.PendingActions" /></div>
+            <div><MudText Typo="Typo.caption" Class="muted-copy">In progress</MudText><MudText Typo="Typo.h5">@_tasks.Count(task => !task.IsComplete)</MudText></div>
+        </MudPaper>
     </MudItem>
+    <MudItem xs="12" sm="4">
+        <MudPaper Class="summary-card" Elevation="0">
+            <div class="summary-icon summary-icon-green"><MudIcon Icon="@Icons.Material.Filled.TaskAlt" /></div>
+            <div><MudText Typo="Typo.caption" Class="muted-copy">Completed</MudText><MudText Typo="Typo.h5">@_tasks.Count(task => task.IsComplete)</MudText></div>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
 
-    <MudItem xs="12">
-        <MudDataGrid T="TaskModel" Items="_tasks" Loading="false">
+<MudPaper Class="panel tasks-panel" Elevation="0">
+    <div class="panel-heading">
+        <div>
+            <MudText Typo="Typo.h6">Your tasks</MudText>
+            <MudText Typo="Typo.caption" Class="muted-copy">A clear view of what needs your attention.</MudText>
+        </div>
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@_tasks.Count() total</MudChip>
+    </div>
+    <div class="responsive-table">
+        <MudDataGrid T="TaskModel" Items="_tasks" Loading="false" Dense="true" Hover="true" Striped="true">
             <Columns>
-                <PropertyColumn Property="x => x.Id" Title="Id" HeaderStyle="width:25px"/>
-                <PropertyColumn Property="x => x.Title" Title="Title" HeaderStyle="width:200px"/>
-                <PropertyColumn Property="x => x.Description" Title="Description" HeaderStyle="width:400px"/>
-                <PropertyColumn Property="x => x.DueDate" Title="Due Date" HeaderStyle="width:100px"/>
-                <PropertyColumn Property="x => x.EstTime" Title="Estimated Time In Hours" HeaderStyle="width:100px"/>
+                <PropertyColumn Property="x => x.Title" Title="Task" HeaderStyle="min-width:180px"/>
+                <PropertyColumn Property="x => x.Description" Title="Description" HeaderStyle="min-width:220px"/>
+                <PropertyColumn Property="x => x.DueDate" Title="Due date" HeaderStyle="min-width:130px" />
+                <PropertyColumn Property="x => x.EstTime" Title="Estimate (hrs)" HeaderStyle="min-width:130px"/>
                 <PropertyColumn Property="x => x.IsComplete" Title="Status" HeaderStyle="width:50px">
                     <CellTemplate>
                         @if (context.Item.IsComplete)
                         {
-                            <MudIcon Icon="@Icons.Material.Rounded.CheckCircleOutline" Color="Color.Success"/>
+                            <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined">Complete</MudChip>
                         }
                         else
                         {
-                            <MudIcon Icon="@Icons.Material.Rounded.FlagCircle" Color="Color.Info"/>
+                            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">In progress</MudChip>
                         }
                     </CellTemplate>
                 </PropertyColumn>
-                <PropertyColumn Property="x => x.IsComplete" Title="Completion" HeaderStyle="width:100px">
+                <PropertyColumn Property="x => x.IsComplete" Title="Update" HeaderStyle="min-width:150px">
                     <CellTemplate>
                         @if (!context.Item.IsComplete)
                         {
                             <MudButton
+                                Size="Size.Small"
                                 Variant="Variant.Outlined"
                                 Color="Color.Success"
                                 OnClick="() => AlterCompletion(context.Item.Id, true)">
-                                Mark Complete
+                                Complete
                             </MudButton>
                         }
                         else
                         {
                             <MudButton
+                                Size="Size.Small"
                                 Variant="Variant.Outlined"
                                 Color="Color.Info"
                                 OnClick="() => AlterCompletion(context.Item.Id, false)">
-                                Mark Incomplete
+                                Reopen
                             </MudButton>
                         }
                     </CellTemplate>
                 </PropertyColumn>
-                <PropertyColumn Property="x => x.IsComplete" Title="" HeaderStyle="width:50px">
+                <PropertyColumn Property="x => x.IsComplete" Title="" HeaderStyle="width:64px">
                     <CellTemplate>
                         <MudIconButton
                             Icon="@Icons.Material.Filled.Delete"
+                            aria-label="Delete task"
                             Variant="Variant.Outlined"
                             Color="Color.Error"
-                            OnClick="() => DeleteTask(context.Item.Id)">
-                            Mark Complete
-                        </MudIconButton>
+                            OnClick="() => DeleteTask(context.Item.Id)" />
                     </CellTemplate>
                 </PropertyColumn>
             </Columns>
         </MudDataGrid>
-    </MudItem>
-
-</MudGrid>
+    </div>
+</MudPaper>
 
 @code{
     public record TaskModel(

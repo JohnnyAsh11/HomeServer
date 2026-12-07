@@ -1,0 +1,423 @@
+@* 
+     This view component was generated entirely with AI.  
+     This is view centric and uses an external, 3rd party API.
+     This feature poses no overarching risk upon failure.
+*@
+
+@using System.Net.Http.Json
+@using System.Text.Json
+@using System.Text.Json.Serialization
+@implements IAsyncDisposable
+@inject HttpClient Http
+@inject ILogger<DriverCarousel> Logger
+
+@if (_drivers.Count > 0)
+{
+    <div class="driver-carousel" role="region" aria-label="@($"{_seasonYear} Formula 1 drivers")">
+        <div class="driver-track">
+            @for (int copy = 0; copy < 2; copy++)
+            {
+                <div @key="copy" class="driver-set" aria-hidden="@(copy == 1 ? "true" : "false")">
+                    @foreach (Driver driver in _drivers)
+                    {
+                        <div @key="driver.DriverNumber"
+                             class="driver-mark @(driver.IsChampionshipLeader ? "championship-leader" : null)"
+                             style="@($"--driver-team-color: {GetTeamColor(driver)}")"
+                             aria-label="@($"{driver.FullName}, car {driver.DriverNumber}, {driver.TeamName}, championship position {driver.ChampionshipPosition}")"
+                             title="@($"P{driver.ChampionshipPosition} · {driver.FullName} · {driver.TeamName}")">
+                            <span class="driver-number">@driver.DriverNumber.ToString("00")</span>
+                            <span class="driver-name">
+                                <span class="driver-full-name">@driver.FullName</span>
+                                <span class="driver-team">@(driver.ChampionshipPosition is int position ? $"P{position} · {driver.TeamName}" : driver.TeamName)</span>
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        @if (_missingProfileMessage is not null)
+        {
+            <span class="driver-profile-warning" role="status" title="@_missingProfileMessage">PARTIAL DRIVER DATA</span>
+        }
+    </div>
+}
+else
+{
+    <div class="driver-carousel driver-carousel-status" role="status">
+        <span class="driver-mark-status">@StatusText</span>
+    </div>
+}
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private List<Driver> _drivers = [];
+    private int _seasonYear;
+    private string? _errorMessage;
+    private string? _missingProfileMessage;
+    private Task? _loadTask;
+
+    private string StatusText => _errorMessage ?? $"LOADING {_seasonYear} GRID";
+
+    protected override void OnInitialized()
+    {
+        _seasonYear = DateTime.UtcNow.Year;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _loadTask = LoadDriversAsync(_lifetime.Token);
+            await _loadTask;
+
+            if (!_lifetime.IsCancellationRequested)
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    private async Task LoadDriversAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            string sessionsUrl = $"https://api.openf1.org/v1/sessions?year={_seasonYear}&session_name=Race";
+            List<RaceSession>? sessions = await Http.GetFromJsonAsync<List<RaceSession>>(sessionsUrl, cancellationToken);
+            RaceSession? latestRace = sessions?
+                .Where(session => !session.IsCancelled)
+                .MaxBy(session => session.DateStart);
+
+            if (latestRace is null)
+            {
+                SetUnavailable($"NO {_seasonYear} RACE DATA");
+                Logger.LogWarning("OpenF1 returned no race sessions for {SeasonYear}.", _seasonYear);
+                return;
+            }
+
+            string standingsUrl = $"https://api.openf1.org/v1/championship_drivers?session_key={latestRace.SessionKey}";
+            List<DriverStanding>? standings = null;
+            try
+            {
+                standings = await Http.GetFromJsonAsync<List<DriverStanding>>(standingsUrl, cancellationToken);
+            }
+            catch (HttpRequestException exception)
+            {
+                Logger.LogWarning(exception, "Could not load championship standings for race session {SessionKey}; falling back to the race driver roster.", latestRace.SessionKey);
+            }
+            catch (JsonException exception)
+            {
+                Logger.LogWarning(exception, "OpenF1 returned invalid championship standings for race session {SessionKey}; falling back to the race driver roster.", latestRace.SessionKey);
+            }
+            catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                Logger.LogWarning(exception, "Timed out loading championship standings for race session {SessionKey}; falling back to the race driver roster.", latestRace.SessionKey);
+            }
+
+            string driversUrl = $"https://api.openf1.org/v1/drivers?session_key={latestRace.SessionKey}";
+            List<Driver>? drivers = null;
+
+            try
+            {
+                drivers = await Http.GetFromJsonAsync<List<Driver>>(driversUrl, cancellationToken);
+            }
+            catch (HttpRequestException exception)
+            {
+                Logger.LogWarning(exception, "Could not load driver profiles for race session {SessionKey}; looking up the season roster in earlier races.", latestRace.SessionKey);
+            }
+            catch (JsonException exception)
+            {
+                Logger.LogWarning(exception, "OpenF1 returned invalid driver profiles for race session {SessionKey}; looking up the season roster in earlier races.", latestRace.SessionKey);
+            }
+            catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                Logger.LogWarning(exception, "Timed out loading driver profiles for race session {SessionKey}; looking up the season roster in earlier races.", latestRace.SessionKey);
+            }
+
+            List<DriverStanding> orderedStandings = standings?
+                .Where(standing => standing.DriverNumber > 0 && standing.PositionCurrent > 0)
+                .GroupBy(standing => standing.DriverNumber)
+                .Select(group => group.OrderBy(standing => standing.PositionCurrent).First())
+                .OrderBy(standing => standing.PositionCurrent)
+                .ThenBy(standing => standing.DriverNumber)
+                .ToList()
+                ?? [];
+
+            if (orderedStandings.Count == 0)
+            {
+                Logger.LogWarning("No usable championship standings were available for race session {SessionKey}; falling back to the race driver roster.", latestRace.SessionKey);
+                _drivers = await LoadFallbackDriversAsync(sessions ?? [], latestRace, drivers, cancellationToken);
+                if (_drivers.Count == 0)
+                {
+                    SetUnavailable($"F1 DATA OFFLINE · {_seasonYear}");
+                    return;
+                }
+
+                _missingProfileMessage = "Championship standings are unavailable; showing the latest race roster without championship ordering.";
+                return;
+            }
+
+            Dictionary<int, Driver> profilesByNumber = drivers?
+                .Where(driver => driver.DriverNumber > 0 && !string.IsNullOrWhiteSpace(driver.FullName))
+                .GroupBy(driver => driver.DriverNumber)
+                .ToDictionary(group => group.Key, group => group.First())
+                ?? [];
+
+            HashSet<int> missingDriverNumbers = orderedStandings
+                .Select(standing => standing.DriverNumber)
+                .Where(driverNumber => !profilesByNumber.ContainsKey(driverNumber))
+                .ToHashSet();
+
+            if (missingDriverNumbers.Count > 0)
+            {
+                string historicalProfilesUrl = "https://api.openf1.org/v1/drivers?"
+                    + string.Join("&", missingDriverNumbers.Order().Select(driverNumber => $"driver_number={driverNumber}"));
+
+                try
+                {
+                    List<Driver>? historicalProfiles = await Http.GetFromJsonAsync<List<Driver>>(historicalProfilesUrl, cancellationToken);
+                    foreach (IGrouping<int, Driver> profileGroup in (historicalProfiles ?? [])
+                        .Where(driver => driver.DriverNumber > 0 && !string.IsNullOrWhiteSpace(driver.FullName))
+                        .Where(driver => missingDriverNumbers.Contains(driver.DriverNumber))
+                        .GroupBy(driver => driver.DriverNumber))
+                    {
+                        Driver? latestProfile = profileGroup
+                            .OrderByDescending(driver => driver.SessionKey)
+                            .FirstOrDefault();
+
+                        if (latestProfile is not null)
+                        {
+                            profilesByNumber.TryAdd(profileGroup.Key, latestProfile);
+                            missingDriverNumbers.Remove(profileGroup.Key);
+                        }
+                    }
+                }
+                catch (HttpRequestException exception)
+                {
+                    Logger.LogWarning(exception, "Could not load cross-season profiles for missing driver numbers {DriverNumbers}.", missingDriverNumbers);
+                }
+                catch (JsonException exception)
+                {
+                    Logger.LogWarning(exception, "OpenF1 returned invalid cross-season profiles for missing driver numbers {DriverNumbers}.", missingDriverNumbers);
+                }
+                catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+                {
+                    Logger.LogWarning(exception, "Timed out loading cross-season profiles for missing driver numbers {DriverNumbers}.", missingDriverNumbers);
+                }
+            }
+
+            foreach (RaceSession historicalRace in (sessions ?? [])
+                .Where(session => !session.IsCancelled && session.SessionKey != latestRace.SessionKey)
+                .OrderByDescending(session => session.DateStart))
+            {
+                if (missingDriverNumbers.Count == 0)
+                {
+                    break;
+                }
+
+                string historicalDriversUrl = $"https://api.openf1.org/v1/drivers?session_key={historicalRace.SessionKey}";
+                List<Driver>? historicalDrivers;
+
+                try
+                {
+                    historicalDrivers = await Http.GetFromJsonAsync<List<Driver>>(historicalDriversUrl, cancellationToken);
+                }
+                catch (HttpRequestException exception)
+                {
+                    Logger.LogWarning(exception, "Could not load driver profiles from race session {SessionKey}.", historicalRace.SessionKey);
+                    continue;
+                }
+                catch (JsonException exception)
+                {
+                    Logger.LogWarning(exception, "OpenF1 returned invalid driver profiles for race session {SessionKey}.", historicalRace.SessionKey);
+                    continue;
+                }
+                catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+                {
+                    Logger.LogWarning(exception, "Timed out loading driver profiles for race session {SessionKey}.", historicalRace.SessionKey);
+                    continue;
+                }
+
+                foreach (Driver historicalDriver in historicalDrivers ?? [])
+                {
+                    if (historicalDriver.DriverNumber > 0
+                        && !string.IsNullOrWhiteSpace(historicalDriver.FullName)
+                        && missingDriverNumbers.Remove(historicalDriver.DriverNumber))
+                    {
+                        profilesByNumber.TryAdd(historicalDriver.DriverNumber, historicalDriver);
+                    }
+                }
+            }
+
+            if (missingDriverNumbers.Count > 0)
+            {
+                _missingProfileMessage = $"OpenF1 did not return profiles for driver numbers {string.Join(", ", missingDriverNumbers.Order())}.";
+                Logger.LogWarning("{MissingProfileMessage}", _missingProfileMessage);
+            }
+
+            _drivers = orderedStandings
+                .Select(standing =>
+                {
+                    if (!profilesByNumber.TryGetValue(standing.DriverNumber, out Driver? driver))
+                    {
+                        driver = new Driver
+                        {
+                            DriverNumber = standing.DriverNumber,
+                            FullName = $"Driver {standing.DriverNumber}",
+                            TeamName = "Profile unavailable"
+                        };
+                    }
+
+                    driver.ChampionshipPosition = standing.PositionCurrent;
+                    return driver;
+                })
+                .ToList();
+
+            if (_drivers.Count == 0)
+            {
+                SetUnavailable($"NO {_seasonYear} DRIVER DATA");
+                Logger.LogWarning("OpenF1 returned no drivers for race session {SessionKey}.", latestRace.SessionKey);
+            }
+        }
+        catch (HttpRequestException exception)
+        {
+            SetUnavailable($"F1 DATA OFFLINE · {_seasonYear}");
+            Logger.LogError(exception, "Could not load the {SeasonYear} Formula 1 driver roster from OpenF1.", _seasonYear);
+        }
+        catch (JsonException exception)
+        {
+            SetUnavailable($"F1 DATA INVALID · {_seasonYear}");
+            Logger.LogError(exception, "OpenF1 returned invalid driver roster data for {SeasonYear}.", _seasonYear);
+        }
+        catch (OperationCanceledException exception) when (!_lifetime.IsCancellationRequested)
+        {
+            SetUnavailable($"F1 DATA TIMEOUT · {_seasonYear}");
+            Logger.LogError(exception, "Timed out loading the {SeasonYear} Formula 1 driver roster from OpenF1.", _seasonYear);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private async Task<List<Driver>> LoadFallbackDriversAsync(
+        IEnumerable<RaceSession> sessions,
+        RaceSession latestRace,
+        List<Driver>? latestRaceDrivers,
+        CancellationToken cancellationToken)
+    {
+        List<Driver> fallbackDrivers = latestRaceDrivers?
+            .Where(driver => driver.DriverNumber > 0 && !string.IsNullOrWhiteSpace(driver.FullName))
+            .GroupBy(driver => driver.DriverNumber)
+            .Select(group => group.First())
+            .OrderBy(driver => driver.DriverNumber)
+            .ToList()
+            ?? [];
+
+        if (fallbackDrivers.Count > 0)
+        {
+            return fallbackDrivers;
+        }
+
+        foreach (RaceSession historicalRace in sessions
+            .Where(session => !session.IsCancelled && session.SessionKey != latestRace.SessionKey)
+            .OrderByDescending(session => session.DateStart))
+        {
+            string historicalDriversUrl = $"https://api.openf1.org/v1/drivers?session_key={historicalRace.SessionKey}";
+            try
+            {
+                List<Driver>? historicalDrivers = await Http.GetFromJsonAsync<List<Driver>>(historicalDriversUrl, cancellationToken);
+                fallbackDrivers = historicalDrivers?
+                    .Where(driver => driver.DriverNumber > 0 && !string.IsNullOrWhiteSpace(driver.FullName))
+                    .GroupBy(driver => driver.DriverNumber)
+                    .Select(group => group.First())
+                    .OrderBy(driver => driver.DriverNumber)
+                    .ToList()
+                    ?? [];
+
+                if (fallbackDrivers.Count > 0)
+                {
+                    return fallbackDrivers;
+                }
+            }
+            catch (HttpRequestException exception)
+            {
+                Logger.LogWarning(exception, "Could not load fallback driver profiles from race session {SessionKey}.", historicalRace.SessionKey);
+            }
+            catch (JsonException exception)
+            {
+                Logger.LogWarning(exception, "OpenF1 returned invalid fallback driver profiles for race session {SessionKey}.", historicalRace.SessionKey);
+            }
+            catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                Logger.LogWarning(exception, "Timed out loading fallback driver profiles for race session {SessionKey}.", historicalRace.SessionKey);
+            }
+        }
+
+        return fallbackDrivers;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _lifetime.Cancel();
+
+        if (_loadTask is not null)
+        {
+            await _loadTask;
+        }
+
+        _lifetime.Dispose();
+    }
+
+    private void SetUnavailable(string message)
+    {
+        _errorMessage = message;
+    }
+
+    private static string GetTeamColor(Driver driver)
+    {
+        return driver.TeamColour is { Length: 6 } colour && colour.All(Uri.IsHexDigit)
+            ? $"#{colour}"
+            : "var(--racing-lime)";
+    }
+
+    private sealed class RaceSession
+    {
+        [JsonPropertyName("session_key")]
+        public long SessionKey { get; init; }
+
+        [JsonPropertyName("date_start")]
+        public DateTimeOffset DateStart { get; init; }
+
+        [JsonPropertyName("is_cancelled")]
+        public bool IsCancelled { get; init; }
+    }
+
+    private sealed class Driver
+    {
+        [JsonPropertyName("session_key")]
+        public long SessionKey { get; init; }
+
+        [JsonPropertyName("driver_number")]
+        public int DriverNumber { get; init; }
+
+        [JsonPropertyName("full_name")]
+        public string? FullName { get; init; }
+
+        [JsonPropertyName("team_name")]
+        public string? TeamName { get; init; }
+
+        [JsonPropertyName("team_colour")]
+        public string? TeamColour { get; init; }
+
+        public int? ChampionshipPosition { get; set; }
+        public bool IsChampionshipLeader => ChampionshipPosition == 1;
+    }
+
+    private sealed class DriverStanding
+    {
+        [JsonPropertyName("driver_number")]
+        public int DriverNumber { get; init; }
+
+        [JsonPropertyName("position_current")]
+        public int PositionCurrent { get; init; }
+    }
+}

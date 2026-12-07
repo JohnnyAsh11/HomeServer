@@ -7,92 +7,100 @@
 
 <PageTitle>AI Assistant</PageTitle>
 
-<MudGrid>
-    <MudItem xs="12">
-        <MudPaper>
-            @* Header for the AI assistant page *@
-            <MudText style="margin: 30px; font-size: 2rem;"
-                        Class="pa-4">
-                AI Assistant
-            </MudText>
+<div class="page-heading">
+    <div>
+        <MudText Typo="Typo.h4" Class="page-title">AI Assistant</MudText>
+    </div>
+    <div class="heading-actions">
+        <MudButton Class="action-button" StartIcon="@Icons.Material.Filled.FolderOpen" Variant="Variant.Outlined" OnClick="ViewArchive" Color="Color.Secondary">
+            Archive
+        </MudButton>
+        <MudButton Class="action-button" StartIcon="@Icons.Material.Filled.Add" Variant="Variant.Filled" OnClick="CreateNewChat" Color="Color.Primary">
+            New chat
+        </MudButton>
+    </div>
+</div>
 
-            @* Readies a new chat for the user to send messages to the AI assistant. *@
-            <MudButton style="margin: 30px;"
-                        Class="pa-4"
-                        StartIcon="@Icons.Material.Filled.Add"
-                        Variant="Variant.Outlined"
-                        aria-label="select"
-                        OnClick="() => CreateNewChat()"
-                        Color="Color.Success">
-                Start New Chat
-            </MudButton>
-
-            @* Opens a dialog to show the user all of their deleted chats. *@
-            <MudButton style="margin: 30px;"
-                        Class="pa-4"
-                        StartIcon="@Icons.Material.Filled.Folder"
-                        Variant="Variant.Outlined"
-                        aria-label="select"
-                        OnClick="() => ViewArchive()"
-                        Color="Color.Secondary">
-                Archive
-            </MudButton>
+<MudGrid Spacing="3" Class="workspace-grid">
+    <MudItem xs="12" md="4" lg="3">
+        <MudPaper Class="panel chat-list-panel" Elevation="0">
+            <div class="panel-heading">
+                <div>
+                    <MudText Typo="Typo.h6">Conversations</MudText>
+                    <MudText Typo="Typo.caption" Class="muted-copy">@_chats.Count() saved chats</MudText>
+                </div>
+                <MudIcon Icon="@Icons.Material.Filled.Forum" Color="Color.Primary" />
+            </div>
+            <MudDataGrid T="ChatModel" Items="_chats" Loading="false" Dense="true" Hover="true" Class="chat-list-grid">
+                <Columns>
+                    <PropertyColumn Property="x => x.Title" Title="Recent chats">
+                        <CellTemplate>
+                            <div class="chat-list-row">
+                                <MudIcon Icon="@(context.Item.IsSelected ? Icons.Material.Filled.Chat : Icons.Material.Outlined.ChatBubbleOutline)"
+                                         Color="@(context.Item.IsSelected ? Color.Primary : Color.Default)" />
+                                <MudText Typo="Typo.body2" Class="chat-title">@context.Item.Title</MudText>
+                                <MudIconButton Icon="@Icons.Material.Filled.OpenInNew"
+                                               aria-label="Select chat"
+                                               OnClick="() => SelectChat(context.Item.Id)"
+                                               Disabled="context.Item.IsSelected"
+                                               Color="Color.Primary" />
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete"
+                                               aria-label="Delete chat"
+                                               OnClick="() => DeleteChat(context.Item.Id)"
+                                               Color="Color.Error" />
+                            </div>
+                        </CellTemplate>
+                    </PropertyColumn>
+                </Columns>
+            </MudDataGrid>
         </MudPaper>
     </MudItem>
 
-    @* Displays all of the past chats. *@
-    <MudItem xs="3">
-        <MudDataGrid T="ChatModel" Items="_chats" Loading="false">
-            <Columns>
-                <PropertyColumn Property="x => x.Id" Title="Id" HeaderStyle="width:25px" />
-                <PropertyColumn Property="x => x.Title" Title="Title" HeaderStyle="width:200px" />
-                <PropertyColumn Property="x => x.Title" Title="Select" HeaderStyle="width:50px">
-                    <CellTemplate>
-                        <MudIconButton Icon="@Icons.Material.Filled.SubdirectoryArrowRight"
-                                       aria-label="select"
-                                       OnClick="() => SelectChat(context.Item.Id)"
-                                       Disabled="context.Item.IsSelected"
-                                       Color="Color.Primary" />
-                    </CellTemplate>
-                </PropertyColumn>
-                <PropertyColumn Property="x => x.IsDeleted" Title="Delete" HeaderStyle="width:50px" >
-                    <CellTemplate>
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" 
-                                       aria-label="delete" 
-                                       OnClick="() => DeleteChat(context.Item.Id)"
-                                       Color="Color.Error" />
-                    </CellTemplate>
-                </PropertyColumn>
-            </Columns>
-        </MudDataGrid>
+    <MudItem xs="12" md="8" lg="9">
+        <MudPaper Class="panel conversation-panel" Elevation="0">
+            <div class="panel-heading conversation-heading">
+                <div>
+                    <MudText Typo="Typo.h6">@(selectedChat?.Title ?? "A fresh conversation")</MudText>
+                    <MudText Typo="Typo.caption" Class="muted-copy">@(selectedChat is null ? "Start with a question or idea." : "Your conversation")</MudText>
+                </div>
+                <span class="online-indicator"><span></span> Ready</span>
+            </div>
+            <div class="conversation-content">
+                @if (!_messages.Any())
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><MudIcon Icon="@Icons.Material.Filled.AutoAwesome" /></div>
+                        <MudText Typo="Typo.h6">What would you like to explore?</MudText>
+                        <MudText Typo="Typo.body2" Class="muted-copy">Your conversations will appear here.</MudText>
+                    </div>
+                }
+                else
+                {
+                    <MudTable T="MessageModel" Items="@_messages" Hover="true" Breakpoint="Breakpoint.Sm" Class="messages-table">
+                        <RowTemplate>
+                            <MudTd Class="message-cell" Style="@(context.UserRole == 1 ? "text-align: right;" : "text-align: left;")" DataLabel="Message">
+                                <MudPaper Class="@(context.UserRole == 1 ? "message-bubble user-message" : "message-bubble assistant-message")" Elevation="0">
+                                    <MudText Typo="Typo.body1">@context.Message</MudText>
+                                </MudPaper>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+            </div>
+            <div class="prompt-area">
+                <MudTextField @bind-Value="Prompt"
+                              Label="Write a message..."
+                              Variant="Variant.Outlined"
+                              InputType="@TextInput"
+                              Adornment="Adornment.End"
+                              AdornmentIcon="@Icons.Material.Filled.ArrowUpward"
+                              OnAdornmentClick="PostMessageToChat"
+                              AdornmentAriaLabel="Send message"
+                              Class="prompt-input" />
+                <MudText Typo="Typo.caption" Class="muted-copy prompt-hint">Press the arrow to send your message</MudText>
+            </div>
+        </MudPaper>
     </MudItem>
-    
-    <MudItem xs="9">
-        <MudGrid>
-            @* The chat view area. *@
-            <MudItem xs="12">
-                <MudTable T="MessageModel" Items="@_messages" Hover="true" Breakpoint="Breakpoint.Sm">
-                    <RowTemplate>
-                        <MudTd Style="@(context.UserRole == 1 ? "text-align: right;" : "text-align: left;")"
-                               DataLabel="Messages">@context.Message</MudTd>
-                    </RowTemplate>
-                </MudTable>
-            </MudItem>
-
-            @* The message entry field. *@
-            <MudItem xs="12">
-                <MudTextField @bind-Value="Prompt" 
-                    Label="Prompt" 
-                    Variant="Variant.Outlined" 
-                    InputType="@TextInput"
-                    Adornment="Adornment.End" 
-                    AdornmentIcon="@Icons.Material.Filled.ArrowForward"
-                    OnAdornmentClick="PostMessageToChat"
-                    AdornmentAriaLabel="Send Prompt" />
-            </MudItem>
-        </MudGrid>
-    </MudItem>
-
 </MudGrid>
 
 @code {

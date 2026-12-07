@@ -5,18 +5,23 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 <MudLayout>
-    <MudAppBar Elevation="1">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
-        <MudText Typo="Typo.h5" Class="ml-3">HomeServer</MudText>
+    <MudAppBar Class="app-bar" Elevation="0">
+        <MudIconButton Class="menu-toggle" Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" aria-label="Toggle navigation" />
+        <div class="app-brand">
+            <MudIcon Icon="@Icons.Material.Filled.Dns" Color="Color.Primary" />
+            <MudText Typo="Typo.h6">HomeServer</MudText>
+        </div>
+        <DriverCarousel />
         <MudSpacer />
-        <MudIconButton Icon="@(DarkLightModeButtonIcon)" Color="Color.Inherit" OnClick="@DarkModeToggle" />
-        <MudIconButton Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
+        <MudIconButton Class="theme-toggle" Icon="@(DarkLightModeButtonIcon)" Color="Color.Inherit" OnClick="@DarkModeToggle" aria-label="Toggle color theme" />
     </MudAppBar>
-    <MudDrawer id="nav-drawer" @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+    <MudDrawer id="nav-drawer" Class="app-drawer" @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="0" Variant="DrawerVariant.Responsive" Breakpoint="Breakpoint.Md">
         <NavMenu />
     </MudDrawer>
-    <MudMainContent Class="pt-16 pa-4">
-        @Body
+    <MudMainContent Class="app-main">
+        <main class="page-shell">
+            @Body
+        </main>
     </MudMainContent>
 </MudLayout>
 
@@ -56,41 +61,51 @@
 
     private readonly PaletteLight _lightPalette = new()
     {
-        Black = "#110e2d",
-        AppbarText = "#424242",
-        AppbarBackground = "rgba(255,255,255,0.8)",
-        DrawerBackground = "#ffffff",
-        GrayLight = "#e8e8e8",
-        GrayLighter = "#f9f9f9",
+        Primary = "#718f00",
+        Secondary = "#252b18",
+        Background = "#f3f5eb",
+        BackgroundGray = "#e9eddd",
+        Surface = "#fcfdf8",
+        AppbarText = "#161a10",
+        AppbarBackground = "rgba(243,245,235,0.92)",
+        DrawerBackground = "#f8faef",
+        TextPrimary = "#1b2012",
+        TextSecondary = "#687052",
+        GrayLight = "#dfe4d2",
+        GrayLighter = "#f0f3e7",
+        LinesDefault = "#dfe4d2",
+        TableLines = "#e4e8d9",
+        Divider = "#dfe4d2",
     };
 
     private readonly PaletteDark _darkPalette = new()
     {
-        Primary = "#7e6fff",
-        Surface = "#1e1e2d",
-        Background = "#1a1a27",
-        BackgroundGray = "#151521",
-        AppbarText = "#92929f",
-        AppbarBackground = "rgba(26,26,39,0.8)",
-        DrawerBackground = "#1a1a27",
-        ActionDefault = "#74718e",
+        Primary = "#c6ff00",
+        Secondary = "#dfff75",
+        Surface = "#14180f",
+        Background = "#090b07",
+        BackgroundGray = "#0d110a",
+        AppbarText = "#f2f5e8",
+        AppbarBackground = "rgba(9,11,7,0.9)",
+        DrawerBackground = "#0d110a",
+        ActionDefault = "#aab394",
         ActionDisabled = "#9999994d",
         ActionDisabledBackground = "#605f6d4d",
-        TextPrimary = "#b2b0bf",
-        TextSecondary = "#92929f",
+        TextPrimary = "#edf2df",
+        TextSecondary = "#a2aa91",
         TextDisabled = "#ffffff33",
-        DrawerIcon = "#92929f",
-        DrawerText = "#92929f",
-        GrayLight = "#2a2833",
-        GrayLighter = "#1e1e2d",
-        Info = "#4a86ff",
-        Success = "#3dcb6c",
-        Warning = "#ffb545",
-        Error = "#ff3f5f",
-        LinesDefault = "#33323e",
-        TableLines = "#33323e",
-        Divider = "#292838",
-        OverlayLight = "#1e1e2d80",
+        DrawerIcon = "#b6c09f",
+        DrawerText = "#b6c09f",
+        GrayLight = "#29301e",
+        GrayLighter = "#1b2114",
+        Info = "#c6ff00",
+        Success = "#c6ff00",
+        Warning = "#ffc46b",
+        Error = "#ff7d91",
+        LinesDefault = "#29301e",
+        TableLines = "#29301e",
+        Divider = "#29301e",
+        OverlayLight = "#14180f80",
     };
 
     public string DarkLightModeButtonIcon => _isDarkMode switch

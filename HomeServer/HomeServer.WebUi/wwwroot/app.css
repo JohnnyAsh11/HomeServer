@@ -1,0 +1,929 @@
+/* This file was generated entirely with AI. */
+
+:root {
+    font-family: "DM Sans", sans-serif;
+    color-scheme: dark;
+    --racing-lime: #c6ff00;
+    --mclaren-papaya: #ff8700;
+    --champion-gold: #ffd166;
+    --racing-ink: #090b07;
+    --racing-surface: #14180f;
+    --racing-surface-raised: #1b2114;
+    --racing-border: rgba(198, 255, 0, 0.14);
+    --racing-muted: #a2aa91;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    font-family: "DM Sans", sans-serif;
+    letter-spacing: -0.01em;
+    background-color: var(--racing-ink);
+    background-image:
+        radial-gradient(ellipse 30rem 23rem at 87% 14%, rgba(198, 255, 0, 0.12), transparent 72%),
+        radial-gradient(ellipse 24rem 17rem at 9% 62%, rgba(255, 135, 0, 0.075), transparent 73%),
+        radial-gradient(ellipse 19rem 13rem at 57% 93%, rgba(198, 255, 0, 0.07), transparent 75%);
+}
+
+.mud-layout {
+    min-height: 100vh;
+    background-color: var(--mud-palette-background);
+    background-image:
+        radial-gradient(ellipse 30rem 23rem at 87% 14%, rgba(198, 255, 0, 0.12), transparent 72%),
+        radial-gradient(ellipse 24rem 17rem at 9% 62%, rgba(255, 135, 0, 0.075), transparent 73%),
+        radial-gradient(ellipse 19rem 13rem at 57% 93%, rgba(198, 255, 0, 0.07), transparent 75%);
+    background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.mud-typography-h4,
+.mud-typography-h5,
+.mud-typography-h6 {
+    font-family: "Manrope", sans-serif;
+    letter-spacing: -0.035em;
+}
+
+.app-bar {
+    position: relative;
+    height: 68px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--racing-border);
+    background-image:
+        linear-gradient(100deg, rgba(198, 255, 0, 0.075), transparent 34%),
+        repeating-linear-gradient(135deg, rgba(255, 135, 0, 0.025) 0 2px, transparent 2px 8px);
+    backdrop-filter: blur(18px);
+}
+
+.app-bar::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--mclaren-papaya) 0 12%, var(--racing-lime) 12% 88%, var(--mclaren-papaya) 88%);
+    content: "";
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+}
+
+.app-brand .mud-icon-root {
+    font-size: 28px;
+    color: var(--racing-lime) !important;
+}
+
+.app-brand .mud-typography {
+    font-family: "Manrope", sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.driver-carousel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 0;
+    width: min(44vw, 1100px);
+    flex: none;
+    overflow: hidden;
+    transform: translate(-50%, -50%);
+}
+
+.driver-track {
+    display: flex;
+    width: max-content;
+    animation: driver-marquee 68s linear infinite;
+    will-change: transform;
+}
+
+.driver-set {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    padding-right: 8px;
+}
+
+.driver-mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: 160px;
+    height: 44px;
+    flex: 0 0 160px;
+    padding: 5px 9px 5px 6px;
+    border: 1px solid var(--racing-border);
+    border-left: 3px solid var(--driver-team-color, var(--racing-lime));
+    border-radius: 6px 14px 6px 14px;
+    background: linear-gradient(115deg, rgba(255, 135, 0, 0.16), rgba(198, 255, 0, 0.08) 62%, rgba(9, 11, 7, 0.15));
+    animation: driver-arrive 320ms ease-out both;
+}
+
+.driver-mark-status {
+    color: var(--mclaren-papaya);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.driver-carousel-status {
+    display: flex;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 135, 0, 0.48);
+    border-radius: 8px;
+    background: rgba(9, 11, 7, 0.88);
+}
+
+.driver-profile-warning {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2px 6px;
+    border-radius: 0 0 0 6px;
+    color: #090b07;
+    background: var(--mclaren-papaya);
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.driver-mark.championship-leader {
+    border: 2px solid #fff0aa;
+    border-left-color: var(--champion-gold);
+    background: linear-gradient(115deg, rgba(255, 209, 102, 0.34), rgba(255, 135, 0, 0.2) 48%, rgba(255, 209, 102, 0.12));
+    box-shadow: 0 0 14px 3px rgba(255, 209, 102, 0.68), 0 0 32px 8px rgba(255, 157, 0, 0.38), inset 0 0 12px rgba(255, 240, 170, 0.2);
+    animation: driver-arrive 320ms ease-out both;
+}
+
+.driver-mark.championship-leader .driver-number {
+    color: #281b00;
+    background: linear-gradient(135deg, #fffbe0, #ffd166 62%, #ffad24);
+    box-shadow: 0 0 12px 3px rgba(255, 232, 153, 0.9), 0 0 24px rgba(255, 166, 0, 0.72);
+}
+
+.driver-mark.championship-leader .driver-full-name {
+    color: #fff0aa;
+    text-shadow: 0 0 8px rgba(255, 240, 170, 0.95), 0 0 18px rgba(255, 173, 36, 0.75);
+}
+
+.driver-mark.championship-leader .driver-team {
+    color: #ffe7a0;
+    text-shadow: 0 0 10px rgba(255, 204, 91, 0.72);
+}
+
+.driver-number {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    place-items: center;
+    border-radius: 5px 9px 5px 9px;
+    color: #10130a;
+    background: var(--driver-team-color, var(--racing-lime));
+    font-family: "Manrope", sans-serif;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.driver-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.driver-full-name {
+    overflow: hidden;
+    color: var(--mud-palette-text-primary);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.055em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.driver-team {
+    overflow: hidden;
+    color: var(--mclaren-papaya);
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+    .driver-carousel {
+        width: min(44vw, calc(100vw - 450px));
+    }
+
+    .app-bar-caption {
+        display: none;
+    }
+}
+
+@keyframes driver-arrive {
+    from {
+        opacity: 0.25;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes driver-marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.app-bar-caption {
+    margin-right: 12px;
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.82rem;
+}
+
+.app-drawer {
+    width: 256px !important;
+    border-right: 1px solid var(--racing-border);
+}
+
+.app-drawer .mud-drawer-content {
+    padding: 18px 12px;
+}
+
+.app-drawer .mud-nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.app-drawer .mud-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.app-drawer .mud-nav-link:hover {
+    background: rgba(198, 255, 0, 0.07);
+}
+
+.app-drawer .mud-nav-link.active {
+    color: var(--mud-palette-primary);
+    background: rgba(198, 255, 0, 0.12);
+    box-shadow: inset 3px 0 0 var(--mud-palette-primary);
+}
+
+.app-drawer .mud-nav-link .mud-nav-link-icon {
+    position: absolute;
+    left: 14px;
+    margin-right: 0;
+}
+
+.app-drawer .mud-nav-link .mud-nav-link-text {
+    width: 100%;
+    text-align: center;
+}
+
+.nav-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 16px 14px 12px;
+    color: var(--racing-muted);
+}
+
+.nav-intro .mud-typography-overline {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.nav-intro .mud-typography-body2 {
+    font-size: 0.78rem;
+}
+
+.nav-intro-secondary {
+    padding-top: 12px;
+    padding-bottom: 4px;
+}
+
+.nav-divider {
+    margin: 12px 12px 3px;
+    opacity: 0.65;
+    border-color: var(--racing-border);
+}
+
+.app-main {
+    position: relative;
+    min-height: 100vh;
+    padding-top: 68px;
+}
+
+.page-shell {
+    width: 100%;
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 38px 42px 60px;
+}
+
+.page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.page-title {
+    margin-top: 3px;
+    font-weight: 800 !important;
+}
+
+.eyebrow {
+    color: var(--mclaren-papaya);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.page-subtitle {
+    margin-top: 7px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.heading-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.action-button {
+    min-height: 42px;
+    border-radius: 11px;
+    padding: 0 17px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mud-button-filled-primary,
+.mud-button-filled-success,
+.mud-button-filled-info {
+    color: #000 !important;
+}
+
+.mud-snackbar-primary,
+.mud-snackbar-primary .mud-snackbar-content,
+.mud-snackbar-primary .mud-button,
+.mud-snackbar-primary .mud-icon-root,
+.mud-snackbar-success,
+.mud-snackbar-success .mud-snackbar-content,
+.mud-snackbar-success .mud-button,
+.mud-snackbar-success .mud-icon-root,
+.mud-snackbar-info,
+.mud-snackbar-info .mud-snackbar-content,
+.mud-snackbar-info .mud-button,
+.mud-snackbar-info .mud-icon-root {
+    color: #000 !important;
+}
+
+.panel,
+.summary-card {
+    border: 1px solid var(--racing-border);
+    border-radius: 18px;
+    background: var(--mud-palette-surface);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 21px 24px;
+    border-bottom: 1px solid var(--racing-border);
+    border-left: 3px solid var(--mclaren-papaya);
+    background: linear-gradient(105deg, rgba(255, 135, 0, 0.055), rgba(198, 255, 0, 0.035) 28%, transparent 62%);
+}
+
+.panel-heading .mud-typography-h6 {
+    font-weight: 700;
+}
+
+.muted-copy {
+    color: var(--mud-palette-text-secondary) !important;
+}
+
+.workspace-grid {
+    align-items: stretch;
+}
+
+.chat-list-panel,
+.conversation-panel {
+    height: 100%;
+    overflow: hidden;
+}
+
+.chat-list-panel .panel-heading {
+    min-height: 79px;
+}
+
+.chat-list-grid {
+    border: 0;
+}
+
+.chat-list-grid .mud-table-cell {
+    padding: 8px 12px;
+    border: 0;
+}
+
+.chat-list-grid .mud-table-head {
+    display: none;
+}
+
+.chat-list-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chat-list-row > .mud-icon-root {
+    flex: 0 0 auto;
+}
+
+.chat-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-list-row .mud-icon-button {
+    width: 34px;
+    height: 34px;
+}
+
+.conversation-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 620px;
+}
+
+.conversation-heading {
+    min-height: 79px;
+}
+
+.online-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    color: var(--mud-palette-success);
+    background: rgba(198, 255, 0, 0.09);
+    border: 1px solid rgba(198, 255, 0, 0.16);
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.online-indicator > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgba(198, 255, 0, 0.13), 0 0 12px rgba(198, 255, 0, 0.45);
+}
+
+.conversation-content {
+    flex: 1;
+    min-height: 0;
+    padding: 22px 26px;
+}
+
+.empty-state {
+    display: flex;
+    min-height: 390px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.empty-state-icon {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 8px;
+    place-items: center;
+    border-radius: 18px;
+    color: var(--mud-palette-primary);
+    background: linear-gradient(145deg, rgba(255, 135, 0, 0.25), rgba(198, 255, 0, 0.16));
+    box-shadow: 0 0 30px rgba(198, 255, 0, 0.12);
+    font-size: 28px;
+}
+
+.messages-table,
+.messages-table table {
+    background: transparent;
+}
+
+.messages-table .mud-table-cell {
+    padding: 7px 0;
+    border: 0;
+}
+
+.message-bubble {
+    display: inline-block;
+    max-width: min(78%, 680px);
+    padding: 12px 16px;
+    border-radius: 16px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.user-message {
+    color: #11150b;
+    background: var(--racing-lime);
+    border-bottom-right-radius: 5px;
+    box-shadow: 0 5px 18px rgba(198, 255, 0, 0.12);
+}
+
+.assistant-message {
+    background: var(--racing-surface-raised);
+    border-bottom-left-radius: 5px;
+}
+
+.prompt-area {
+    padding: 18px 24px 20px;
+    border-top: 1px solid var(--racing-border);
+}
+
+.prompt-input .mud-input-outlined {
+    border-radius: 13px;
+}
+
+.prompt-hint {
+    display: block;
+    margin: 8px 4px 0;
+}
+
+.summary-grid {
+    margin-bottom: 22px;
+}
+
+.summary-card {
+    display: flex;
+    min-height: 108px;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px;
+}
+
+.summary-card .mud-typography-h5 {
+    margin-top: 3px;
+    font-weight: 800;
+}
+
+.summary-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 15px;
+    font-size: 22px;
+}
+
+.summary-icon-blue {
+    color: var(--mclaren-papaya);
+    background: rgba(255, 135, 0, 0.13);
+}
+
+.summary-icon-amber {
+    color: var(--mud-palette-primary);
+    background: rgba(198, 255, 0, 0.08);
+}
+
+.summary-icon-green {
+    color: var(--mud-palette-primary);
+    background: rgba(198, 255, 0, 0.14);
+}
+
+.tasks-panel {
+    overflow: hidden;
+}
+
+.responsive-table {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.responsive-table .mud-data-grid {
+    min-width: 820px;
+    border: 0;
+}
+
+.responsive-table .mud-table-head .mud-table-cell {
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.responsive-table .mud-table-cell {
+    padding: 14px 16px;
+}
+
+.control-panel {
+    height: 100%;
+}
+
+.control-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 22px 24px 24px;
+}
+
+.minecraft-action {
+    min-height: 52px;
+    justify-content: flex-start;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-weight: 700;
+}
+
+.difficulty-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.custom-command-panel {
+    padding-bottom: 22px;
+}
+
+.custom-command-panel > .mud-input-control {
+    margin: 20px 24px 0;
+}
+
+.mud-dialog {
+    border-radius: 18px;
+    border: 1px solid var(--racing-border);
+    background-image: radial-gradient(ellipse 20rem 10rem at 100% 0, rgba(198, 255, 0, 0.06), transparent 78%);
+}
+
+#blazor-error-ui {
+    color: #fff;
+    background: #b32121;
+}
+
+@media (max-width: 960px) {
+    .page-shell {
+        padding: 30px 26px 48px;
+    }
+
+    .app-bar-caption {
+        display: none;
+    }
+
+    .chat-list-panel {
+        max-height: 340px;
+        overflow-y: auto;
+    }
+
+    .conversation-panel {
+        min-height: 540px;
+    }
+}
+
+@media (max-width: 600px) {
+    .app-bar {
+        height: 60px;
+        padding: 0 10px;
+    }
+
+    .app-main {
+        padding-top: 60px;
+    }
+
+    .app-brand {
+        gap: 7px;
+    }
+
+    .app-brand .mud-typography {
+        display: none;
+    }
+
+    .driver-mark {
+        gap: 6px;
+        padding: 4px 7px 4px 5px;
+    }
+
+    .driver-carousel {
+        width: calc(100vw - 180px);
+    }
+
+    .app-bar .mud-spacer {
+        display: none;
+    }
+
+    .driver-number {
+        width: 28px;
+        height: 28px;
+    }
+
+    .driver-full-name {
+        max-width: 105px;
+        font-size: 0.58rem;
+    }
+
+    .driver-team {
+        display: none;
+    }
+
+    .page-shell {
+        padding: 25px 16px 36px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+        margin-bottom: 23px;
+    }
+
+    .page-title {
+        font-size: 1.8rem !important;
+    }
+
+    .heading-actions {
+        width: 100%;
+    }
+
+    .heading-actions .action-button {
+        flex: 1;
+        padding: 0 10px;
+    }
+
+    .page-heading > .action-button {
+        width: 100%;
+    }
+
+    .summary-grid {
+        margin-bottom: 16px;
+    }
+
+    .summary-card {
+        min-height: 86px;
+        padding: 15px 17px;
+    }
+
+    .panel,
+    .summary-card {
+        border-radius: 15px;
+    }
+
+    .panel-heading {
+        padding: 17px 18px;
+    }
+
+    .control-actions {
+        gap: 9px;
+        padding: 17px 18px 19px;
+    }
+
+    .minecraft-action {
+        min-height: 48px;
+        padding: 0 10px;
+        font-size: 0.78rem;
+    }
+
+    .minecraft-action .mud-button-start-icon {
+        margin-right: 6px;
+    }
+
+    .custom-command-panel > .mud-input-control {
+        margin: 16px 18px 0;
+    }
+
+    .conversation-panel {
+        min-height: 500px;
+    }
+
+    .conversation-content {
+        padding: 16px;
+    }
+
+    .empty-state {
+        min-height: 300px;
+    }
+
+    .prompt-area {
+        padding: 15px 16px 17px;
+    }
+
+    .message-bubble {
+        max-width: 92%;
+    }
+
+    .chat-list-grid .mud-table-cell {
+        padding: 6px 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .driver-mark {
+        animation: none;
+    }
+
+    .driver-track {
+        animation: none;
+    }
+}
+
+.mud-theme-dark .panel,
+.mud-theme-dark .summary-card {
+    border-color: var(--racing-border);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.mud-theme-dark .app-drawer .mud-nav-link.active {
+    background: rgba(198, 255, 0, 0.12);
+}
+
+.mud-theme-dark .app-drawer .mud-nav-link:hover {
+    background: rgba(198, 255, 0, 0.07);
+}
+
+.mud-theme-light {
+    --racing-lime: #718f00;
+    --mclaren-papaya: #cc5800;
+    --racing-ink: #f3f5eb;
+    --racing-surface: #fcfdf8;
+    --racing-surface-raised: #edf1e3;
+    --racing-border: rgba(74, 94, 0, 0.16);
+    --racing-muted: #687052;
+    color-scheme: light;
+}
+
+.mud-theme-light .app-bar,
+.mud-theme-light .app-drawer {
+    background-color: var(--mud-palette-surface);
+}
+
+.mud-theme-light.mud-layout {
+    background-image:
+        radial-gradient(ellipse 30rem 23rem at 87% 14%, rgba(113, 143, 0, 0.1), transparent 72%),
+        radial-gradient(ellipse 24rem 17rem at 9% 62%, rgba(204, 88, 0, 0.055), transparent 73%),
+        radial-gradient(ellipse 19rem 13rem at 57% 93%, rgba(113, 143, 0, 0.055), transparent 75%);
+}
+
+.mud-theme-light .app-drawer .mud-nav-link.active {
+    background: rgba(113, 143, 0, 0.12);
+}
+
+.mud-theme-light .app-drawer .mud-nav-link:hover {
+    background: rgba(113, 143, 0, 0.07);
+}
+
+.mud-theme-light .user-message {
+    color: #fff;
+    background: #718f00;
+}
+
+.mud-theme-light .assistant-message {
+    background: var(--racing-surface-raised);
+}
+
+.mud-theme-light .panel,
+.mud-theme-light .summary-card {
+    box-shadow: 0 10px 28px rgba(38, 48, 16, 0.07);
+}
