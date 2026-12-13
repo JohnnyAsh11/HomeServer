@@ -1,4 +1,4 @@
-services:
+services: 
   # MARK: PROXY
   traefik:
     image: traefik:v3.6.16
