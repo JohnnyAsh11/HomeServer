@@ -1,0 +1,20 @@
+pipeline {
+    agent {
+        label 'homeserver-deploy'
+    }
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timestamps()
+    }
+
+    stages {
+        stage('Deploy HomeServer') {
+            steps {
+                checkout scm
+                sh 'pwsh -NoLogo -NoProfile -File ./Deploy-HomeServer.ps1'
+            }
+        }
+    }
+}
