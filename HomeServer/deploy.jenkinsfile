@@ -1,6 +1,6 @@
 pipeline {
     agent {
-        label 'homeserver-deploy'
+        label 'linux-worker'
     }
 
     options {
