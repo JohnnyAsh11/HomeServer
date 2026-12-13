@@ -13,7 +13,7 @@ pipeline {
         stage('Deploy HomeServer') {
             steps {
                 checkout scm
-                sh 'pwsh -NoLogo -NoProfile -File ./Deploy-HomeServer.ps1'
+                sh 'pwsh -NoLogo -NoProfile -File ./HomeServer/Deploy-HomeServer.ps1'
             }
         }
     }
