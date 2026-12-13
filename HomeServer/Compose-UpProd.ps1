@@ -1,5 +1,5 @@
 # Putting the containers up.
-docker compose up -d
+docker compose -f docker-compose.prod.yml up
 
 # Displaying the container build logs.
 docker compose logs
